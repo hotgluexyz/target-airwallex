@@ -191,3 +191,10 @@ class ExpensesSyncSink(UpdateSyncStatusSink):
     endpoint = "/spend/expenses/expense_id/sync"
     entity = "expense"
     get_endpoint = "/spend/expenses"
+
+
+class ReimbursementsSyncSink(UpdateSyncStatusSink):
+    name = "reimbursements_sync"
+    endpoint = "/spend/reimbursement_reports/reimbursement_id/sync"
+    entity = "reimbursement"
+    get_endpoint = "/spend/reimbursement_reports"
