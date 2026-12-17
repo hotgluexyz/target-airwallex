@@ -125,13 +125,36 @@ class AccountingFieldsValuesSink(AirwallexSink):
             endpoint = f"/accounting/accounting_field_values/{record.pop('id')}/update"
             state["is_updated"] = True
         else:
+            existing = next(
+                (
+                    afv
+                    for afv in self.accounting_field_values
+                    if afv.get("accounting_field_id") == record.get("accounting_field_id")
+                    and afv.get("value_label") == record.get("value_label")
+                ),
+                None,
+            )
+            if existing:
+                return existing.get("id"), True, {"existing": True}
+
             record = self.add_request_id(record)
             record.pop("status", None)
 
         response = self.request_api(
             "POST", endpoint, request_data=record
-        )   
-        return response.json().get("id"), True, state
+        )
+        field_value_id = response.json().get("id")
+
+        # Keep in-run cache in sync so later records in this job see the new field value.
+        if not state.get("is_updated"):
+            self.accounting_field_values.append({
+                "id": field_value_id,
+                "accounting_field_id": record.get("accounting_field_id"),
+                "value": record.get("value"),
+                "value_label": record.get("value_label"),
+            })
+
+        return field_value_id, True, state
 
 
 class TaxRatesSink(AirwallexSink):
