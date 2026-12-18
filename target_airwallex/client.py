@@ -90,6 +90,14 @@ class AirwallexSink(HotglueSink):
             ["id", "name_label", "name"],
         )
 
+    @property
+    def accounting_field_values(self) -> list[dict]:
+        return self._cached_reference(
+            "accounting_field_values",
+            "/accounting/accounting_field_values",
+            ["id", "accounting_field_id", "value", "value_label"],
+        )
+
     def get_account(self, record: dict) -> tuple[dict, bool]:
         """Resolve an account against existing Airwallex GL accounts.
 
