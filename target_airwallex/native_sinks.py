@@ -148,8 +148,21 @@ class AccountingFieldsValuesSink(AirwallexSink):
         )
         field_value_id = response.json().get("id")
 
-        # Keep in-run cache in sync so later records in this job see the new field value.
-        if not state.get("is_updated"):
+        # Keep in-run cache in sync so later records in this job see the new/updated field value.
+        if state.get("is_updated"):
+            cached = next(
+                (
+                    afv
+                    for afv in self.accounting_field_values
+                    if afv.get("id") == field_value_id
+                ),
+                None,
+            )
+            if cached:
+                cached["accounting_field_id"] = record.get("accounting_field_id")
+                cached["value"] = record.get("value")
+                cached["value_label"] = record.get("value_label")
+        else:
             self.accounting_field_values.append({
                 "id": field_value_id,
                 "accounting_field_id": record.get("accounting_field_id"),
